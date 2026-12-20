@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelMotion Studio — Free Bangla/English Motion App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&family=Press+Start+2P&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090f;
+      --panel: #13131f;
+      --border: #26263d;
+      --accent: #00f5a0;
+      --accent-2: #00d9f5;
+      --text: #eef1f7;
+      --muted: #8b92a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(19, 19, 31, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050509;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .app-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="file"], select, textarea, input[type="text"], input[type="color"] {
+      width: 100%;
+      background: #0d0d17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea { resize: vertical; min-height: 75px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06060b;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-secondary {
+      background: #1d1d30;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: #ff4757;
+      color: #fff;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #05050a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .canvas-wrap {
+      max-width: 100%;
+      max-height: 62vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 30px rgba(0, 245, 160, 0.08);
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 62vh;
+      display: block;
+    }
+
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .timeline-box {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--accent);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">PX</span>
+      <span>PixelMotion Studio</span>
+    </div>
+    <span style="font-size: 12px; color: var(--muted);">Free • No Watermark</span>
+  </header>
+
+  <div class="app-grid">
+    <!-- Left Control Panel -->
+    <div class="panel">
+      <div class="section-title">1. ফরম্যাট ও থিম</div>
+      <div class="row-2">
+        <div>
+          <label>অ্যাসপেক্ট রেশিও</label>
+          <select id="ratioSelect">
+            <option value="9:16">9:16 (Reels/Shorts)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+            <option value="1:1">1:1 (Square)</option>
+          </select>
+        </div>
+        <div>
+          <label>পিক্সেল থিম</label>
+          <select id="themeSelect">
+            <option value="cyber">Neon Cyber Grid</option>
+            <option value="matrix">Emerald Matrix</option>
+            <option value="sunset">Retro Sunset Wave</option>
+            <option value="minimal">Dark Pixel Minimal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">2. মিডিয়া ইনপুট</div>
+      <div>
+        <label>অডিও ফাইল (MP3 / WAV)</label>
+        <input type="file" id="audioInput" accept="audio/*" />
+      </div>
+      <div>
+        <label>SRT সাবটাইটেল ফাইল (অপশনাল)</label>
+        <input type="file" id="srtInput" accept=".srt,.txt" />
+      </div>
+
+      <div class="section-title">3. টেক্সট ও অ্যানিমেশন</div>
+      <div>
+        <label>কুইক বাংলা/ইংরেজি টেক্সট (SRT না থাকলে এটি দেখাবে)</label>
+        <textarea id="manualText" placeholder="আপনার বাংলা বা ইংরেজি টেক্সট লিখুন...">I am agree নয় — বলুন I agree!</textarea>
+      </div>
+      <div class="row-2">
+        <div>
+          <label>অ্যানিমেশন স্টাইল</label>
+          <select id="animSelect">
+            <option value="typewriter">Typewriter (টাইপিং)</option>
+            <option value="bounce">Pixel Bounce</option>
+            <option value="glitch">Cyber Glitch</option>
+            <option value="fade">Smooth Slide</option>
+          </select>
+        </div>
+        <div>
+          <label>টেক্সট কালার</label>
+          <input type="color" id="textColor" value="#ffffff" />
+        </div>
+      </div>
+      <div>
+        <label>ফন্ট সাইজ: <span id="fontSizeVal">54</span>px</label>
+        <input type="range" id="fontSizeRange" min="28" max="96" value="54" />
+      </div>
+
+      <div class="section-title">4. এক্সপোর্ট</div>
+      <button class="btn" id="recordBtn">● ভিডিও রেকর্ড ও ডাউনলোড (WebM)</button>
+      <div class="status" id="statusText">প্রস্তুত। প্লে বাটনে ক্লিক করে প্রিভিউ দেখুন।</div>
+    </div>
+
+    <!-- Right Preview Stage -->
+    <div class="stage-panel">
+      <div class="canvas-wrap">
+        <canvas id="stage" width="720" height="1280"></canvas>
+      </div>
+
+      <div class="timeline-box">
+        <span id="currentTime">00:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <span id="totalTime">00:10</span>
+      </div>
+
+      <div class="transport">
+        <button class="btn" id="playBtn">▶ প্লে / প্রিভিউ</button>
+        <button class="btn btn-secondary" id="pauseBtn">⏸ পজ</button>
+        <button class="btn btn-secondary" id="resetBtn">↺ শুরুতে যান</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" crossorigin="anonymous"></audio>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const audioEl = document.getElementById('audioEl');
+
+    const ratioSelect = document.getElementById('ratioSelect');
+    const themeSelect = document.getElementById('themeSelect');
+    const audioInput = document.getElementById('audioInput');
+    const srtInput = document.getElementById('srtInput');
+    const manualText = document.getElementById('manualText');
+    const animSelect = document.getElementById('animSelect');
+    const textColor = document.getElementById('textColor');
+    const fontSizeRange = document.getElementById('fontSizeRange');
+    const fontSizeVal = document.getElementById('fontSizeVal');
+
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const recordBtn = document.getElementById('recordBtn');
+    const seekBar = document.getElementById('seekBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalTimeEl = document.getElementById('totalTime');
+    const statusText = document.getElementById('statusText');
+
+    let isPlaying = false;
+    let hasAudio = false;
+    let simTime = 0;
+    let simDuration = 10;
+    let lastFrameTime = performance.now();
+    let subtitles = [];
+
+    // Audio Visualizer setup
+    let audioCtx, analyser, sourceNode, freqData;
+    function initAudioAnalyser() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      sourceNode = audioCtx.createMediaElementSource(audioEl);
+      sourceNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+
+    function setCanvasRatio() {
+      const r = ratioSelect.value;
+      if (r === '9:16') { canvas.width = 720; canvas.height = 1280; }
+      else if (r === '16:9') { canvas.width = 1280; canvas.height = 720; }
+      else { canvas.width = 1080; canvas.height = 1080; }
+    }
+    ratioSelect.addEventListener('change', setCanvasRatio);
+
+    fontSizeRange.addEventListener('input', () => {
+      fontSizeVal.textContent = fontSizeRange.value;
+    });
+
+    // Audio upload
+    audioInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      audioEl.src = URL.createObjectURL(file);
+      hasAudio = true;
+      audioEl.onloadedmetadata = () => {
+        totalTimeEl.textContent = formatTime(audioEl.duration);
+        seekBar.max = audioEl.duration;
+        statusText.textContent = `অডিও লোড হয়েছে: ${file.name}`;
+      };
+    });
+
+    // SRT Parser
+    srtInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      subtitles = parseSRT(text);
+      if (subtitles.length > 0 && !hasAudio) {
+        simDuration = subtitles[subtitles.length - 1].end + 1;
+        totalTimeEl.textContent = formatTime(simDuration);
+        seekBar.max = simDuration;
+      }
+      statusText.textContent = `${subtitles.length} টি সাবটাইটেল লাইন লোড হয়েছে।`;
+    });
+
+    function parseSRT(data) {
+      const blocks = data.replace(/\r/g, '').trim().split('\n\n');
+      const result = [];
+      for (const block of blocks) {
+        const lines = block.split('\n');
+        const timeLine = lines.find(l => l.includes('-->'));
+        if (!timeLine) continue;
+        const [startStr, endStr] = timeLine.split('-->').map(s => s.trim());
+        const textLines = lines.slice(lines.indexOf(timeLine) + 1).join(' ');
+        result.push({
+          start: timeToSec(startStr),
+          end: timeToSec(endStr),
+          text: textLines
+        });
+      }
+      return result;
+    }
+
+    function timeToSec(t) {
+      const [h, m, sMs] = t.split(':');
+      const [s, ms] = sMs.split(/[.,]/);
+      return Number(h) * 3600 + Number(m) * 60 + Number(s) + (Number(ms || 0) / 1000);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Playback controls
+    playBtn.addEventListener('click', () => {
+      isPlaying = true;
+      if (hasAudio) {
+        initAudioAnalyser();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioEl.play();
+      }
+      lastFrameTime = performance.now();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      isPlaying = false;
+      if (hasAudio) audioEl.pause();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      simTime = 0;
+      if (hasAudio) audioEl.currentTime = 0;
+      seekBar.value = 0;
+      currentTimeEl.textContent = '00:00';
+    });
+
+    seekBar.addEventListener('input', () => {
+      const val = Number(seekBar.value);
+      if (hasAudio) audioEl.currentTime = val;
+      else simTime = val;
+    });
+
+    // Video Recording (MediaRecorder)
+    let mediaRecorder;
+    let recordedChunks = [];
+    let isRecording = false;
+
+    recordBtn.addEventListener('click', () => {
+      if (isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        recordBtn.textContent = '● ভিডিও রেকর্ড ও ডাউনলোড (WebM)';
+        recordBtn.classList.remove('btn-danger');
+        statusText.textContent = 'রেকর্ডিং সম্পন্ন হচ্ছে...';
+        return;
+      }
+
+      const stream = canvas.captureStream(30);
+      if (hasAudio && audioCtx) {
+        const dest = audioCtx.createMediaStreamDestination();
+        sourceNode.connect(dest);
+        dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      }
+
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pixel-motion-${Date.now()}.webm`;
+        a.click();
+        statusText.textContent = 'ভিডিও ডাউনলোড শুরু হয়েছে!';
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      recordBtn.textContent = '■ রেকর্ডিং থামান ও সেভ করুন';
+      recordBtn.classList.add('btn-danger');
+      statusText.textContent = 'রেকর্ডিং চলছে... (থামাতে আবার ক্লিক করুন)';
+      playBtn.click();
+    });
+
+    // Draw Background Themes
+    function drawBackground(t, w, h) {
+      const theme = themeSelect.value;
+
+      if (theme === 'cyber') {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#090919');
+        grad.addColorStop(1, '#120826');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(0, 245, 160, 0.14)';
+        ctx.lineWidth = 2;
+        const step = 60;
+        const offset = (t * 45) % step;
+        for (let x = 0; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = offset; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+      } else if (theme === 'matrix') {
+        ctx.fillStyle = '#04120b';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(0, 255, 136, 0.18)';
+        for (let i = 0; i < 40; i++) {
+          const px = (i * 53) % w;
+          const py = ((t * 120) + i * 97) % h;
+          ctx.fillRect(px, py, 8, 8);
+          ctx.fillRect(px, py - 14, 8, 8);
+        }
+      } else if (theme === 'sunset') {
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#1f0b2e');
+        grad.addColorStop(0.6, '#7a1c4b');
+        grad.addColorStop(1, '#ff7b54');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(255, 224, 102, 0.2)';
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 0.45, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#0d0f14';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+      }
+    }
+
+    // Draw Pixel Visualizer Bars
+    function drawVisualizer(t, w, h) {
+      const bars = 24;
+      const barAreaW = w * 0.72;
+      const startX = (w - barAreaW) / 2;
+      const gap = 6;
+      const barW = (barAreaW - gap * (bars - 1)) / bars;
+      const baseY = h - 90;
+
+      if (hasAudio && analyser && isPlaying) {
+        analyser.getByteFrequencyData(freqData);
+      }
+
+      for (let i = 0; i < bars; i++) {
+        let val = 0.25 + Math.abs(Math.sin(t * 5 + i * 0.4)) * 0.6;
+        if (hasAudio && freqData) {
+          val = Math.max(0.1, freqData[i % freqData.length] / 255);
+        }
+        const barH = Math.round(val * 110);
+        const x = startX + i * (barW + gap);
+        ctx.fillStyle = themeSelect.value === 'sunset' ? '#ffe066' : '#00f5a0';
+        ctx.fillRect(x, baseY - barH, barW, barH);
+      }
+    }
+
+    // Wrap text nicely for canvas
+    function getWrappedLines(text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? current + ' ' + word : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    // Render Loop
+    function render(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      let t = hasAudio ? audioEl.currentTime : simTime;
+      if (isPlaying && !hasAudio) {
+        simTime += dt;
+        if (simTime >= simDuration) simTime = 0;
+        t = simTime;
+      }
+
+      if (isPlaying) {
+        seekBar.value = t;
+        currentTimeEl.textContent = formatTime(t);
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      drawBackground(t, w, h);
+
+      // Find active subtitle or fallback text
+      let activeText = manualText.value.trim() || 'PixelMotion Studio';
+      let localProgress = (t % 3) / 3;
+      if (subtitles.length > 0) {
+        const found = subtitles.find(s => t >= s.start && t <= s.end);
+        activeText = found ? found.text : '';
+        if (found) localProgress = (t - found.start) / Math.max(0.2, found.end - found.start);
+      }
+
+      // Draw Text with Animation
+      if (activeText) {
+        const fSize = Number(fontSizeRange.value);
+        ctx.font = `700 ${fSize}px "Hind Siliguri", "Space Grotesk", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let displayText = activeText;
+        let offsetY = 0;
+        let offsetX = 0;
+        const anim = animSelect.value;
+
+        if (anim === 'typewriter') {
+          const chars = Math.max(1, Math.floor(activeText.length * Math.min(1, localProgress * 1.8)));
+          displayText = activeText.slice(0, chars);
+        } else if (anim === 'bounce') {
+          offsetY = Math.sin(t * 9) * 14;
+        } else if (anim === 'glitch') {
+          if (Math.sin(t * 24) > 0.7) offsetX = (Math.random() - 0.5) * 14;
+        } else if (anim === 'fade') {
+          offsetY = (1 - Math.min(1, localProgress * 3)) * 30;
+        }
+
+        const lines = getWrappedLines(displayText, w * 0.82);
+        const lineHeight = fSize * 1.35;
+        const startY = h / 2 - ((lines.length - 1) * lineHeight) / 2 + offsetY;
+
+        lines.forEach((line, idx) => {
+          const y = startY + idx * lineHeight;
+          // Glitch shadow
+          if (anim === 'glitch') {
+            ctx.fillStyle = '#00d9f5';
+            ctx.fillText(line, w / 2 + offsetX - 4, y);
+            ctx.fillStyle = '#ff2a85';
+            ctx.fillText(line, w / 2 + offsetX + 4, y);
+          }
+          ctx.fillStyle = textColor.value;
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = 16;
+          ctx.fillText(line, w / 2 + offsetX, y);
+          ctx.shadowBlur = 0;
+        });
+      }
+
+      drawVisualizer(t, w, h);
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
